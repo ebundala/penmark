@@ -3,28 +3,276 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Penmark</title>
-<meta name="description" content="Penmark: read, sign, scan and edit PDFs on your phone. Private and offline.">
+<title>Penmark: Sign, Scan &amp; Edit PDF</title>
+<meta name="description" content="Penmark: read, sign, scan and edit PDFs on your phone. Your files never leave your device.">
+<meta property="og:title" content="Penmark: Sign, Scan & Edit PDF">
+<meta property="og:description" content="Read, sign, scan and edit PDFs on your phone. Private, offline, no account.">
+<meta property="og:image" content="https://ebundala.github.io/penmark/img/icon.png">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #F4F6FB; --fg: #0F172A; --muted: #5B6B82; --card: #fff; --border: #DCE3EE; --accent: #2563EB; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0B1220; --fg: #E8EDF7; --muted: #8D9BB5; --card: #131C2E; --border: #24314D; --accent: #60A5FA; } }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
-  h1 { font-size: 32px; margin: 0 0 4px; }
-  .muted { color: var(--muted); } a { color: var(--accent); }
-  ul { padding-left: 20px; }
+  /* Penmark brand: navy page, blue action, amber ink. Structure follows the Nifty showcase:
+     gradient hero with waves, alternating tilted phones, blue bands, phone fan, gradient footer. */
+  :root {
+    --navy: #1E3A8A; --deep: #0F1E4D; --blue: #2563EB; --sky: #60A5FA; --amber: #F59E0B;
+    --paper: #F7F8FC; --ink: #0F172A; --muted: #51617A; --card: #FFFFFF; --line: #DCE3EE;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --paper: #0B1220; --ink: #E8EDF7; --muted: #94A3BD; --card: #131C2E; --line: #24314D; }
+  }
+  :root[data-theme="dark"] { --paper: #0B1220; --ink: #E8EDF7; --muted: #94A3BD; --card: #131C2E; --line: #24314D; }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
+  h1, h2, h3 { font-family: Sora, system-ui, sans-serif; letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- phone mockup ---------- */
+  .phone { width: 250px; aspect-ratio: 540 / 1168; border-radius: 34px; background: #0A0F1C; padding: 9px;
+           box-shadow: 0 0 0 2px #2A3550 inset, 0 30px 60px -20px rgba(15, 30, 77, .55), 0 12px 24px -12px rgba(15, 30, 77, .4); flex: none; }
+  .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 26px; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; color: #fff; background: linear-gradient(125deg, var(--deep) 0%, var(--navy) 45%, var(--blue) 100%); padding: 72px 0 150px; overflow: hidden; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 12px; font-family: Sora, sans-serif; font-weight: 700; font-size: 20px; margin-bottom: 48px; }
+  .brand img { width: 40px; height: 40px; border-radius: 10px; }
+  .hero h1 { font-size: clamp(36px, 5.2vw, 60px); font-weight: 800; max-width: 12ch; }
+  .hero h1 .ink { position: relative; white-space: nowrap; }
+  .hero h1 .ink svg { position: absolute; left: -4%; bottom: -0.32em; width: 108%; height: .5em; overflow: visible; }
+  .hero h1 .ink path { fill: none; stroke: var(--amber); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 520; stroke-dashoffset: 520; animation: draw 1.4s .4s cubic-bezier(.6, 0, .3, 1) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .hero p.lede { font-size: 19px; color: #DCE6FF; max-width: 34ch; margin: 22px 0 32px; }
+  .play { display: inline-flex; align-items: center; gap: 12px; background: #000; color: #fff; text-decoration: none; border-radius: 12px; padding: 10px 20px 10px 16px; border: 1px solid rgba(255,255,255,.25); transition: transform .15s ease; }
+  .play:hover { transform: translateY(-2px); }
+  .play:focus-visible, .btn:focus-visible, footer a:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+  .play svg { width: 26px; height: 26px; }
+  .play small { display: block; font-size: 11px; opacity: .8; line-height: 1.1; }
+  .play b { display: block; font-size: 18px; line-height: 1.2; font-weight: 600; }
+  .hero-note { font-size: 14px; color: #B9C8F0; margin-top: 14px; }
+  .hero-phones { position: relative; height: 560px; }
+  .hero-phones .phone { position: absolute; }
+  .hero-phones .p1 { left: 4%; top: 40px; transform: perspective(1400px) rotateY(18deg) rotateZ(-6deg); }
+  .hero-phones .p2 { right: 4%; top: 0; transform: perspective(1400px) rotateY(-14deg) rotateZ(5deg); z-index: 1; }
+  .wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 140px; }
+  .wave .fill { fill: var(--paper); }
+
+  /* ---------- feature rows ---------- */
+  .feature { padding: 96px 0; }
+  .feature .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .feature.flip .copy { order: -1; }
+  .feature .stage { display: flex; justify-content: center; }
+  .tilt-l { transform: perspective(1400px) rotateY(22deg) rotateX(6deg) rotateZ(-8deg); }
+  .tilt-r { transform: perspective(1400px) rotateY(-22deg) rotateX(6deg) rotateZ(8deg); }
+  .copy h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 700; }
+  .copy p { color: var(--muted); max-width: 46ch; margin: 16px 0 0; }
+  .copy ul { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
+  .copy li { display: flex; gap: 12px; align-items: baseline; }
+  .copy li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); transform: translateY(-1px); }
+  .feature.right .copy { text-align: right; justify-self: end; }
+  .feature.right .copy p { margin-left: auto; }
+  .feature.right .copy ul { justify-items: end; }
+  .feature.right .copy li { flex-direction: row-reverse; }
+
+  /* ---------- blue bands ---------- */
+  .band { position: relative; color: #fff; background: linear-gradient(160deg, var(--navy), var(--blue)); padding: 140px 0; overflow: hidden; }
+  .band .wave-top { position: absolute; top: -1px; left: 0; width: 100%; height: 110px; }
+  .band .wave-bot { position: absolute; bottom: -1px; left: 0; width: 100%; height: 110px; }
+  .band .wave-top path, .band .wave-bot path { fill: var(--paper); }
+  .band h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 700; text-align: center; }
+  .band p.sub { text-align: center; color: #DCE6FF; margin: 12px auto 0; max-width: 52ch; }
+  .promises { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); justify-content: center; gap: 24px; margin-top: 48px; }
+  .promise { background: #fff; color: #0F172A; border-radius: 16px; padding: 26px 20px; text-align: center; box-shadow: 0 20px 40px -24px rgba(5, 15, 50, .6); }
+  .promise svg { width: 44px; height: 44px; margin: 0 auto 14px; }
+  .promise h3 { font-size: 17px; font-weight: 700; }
+  .promise p { margin: 6px 0 0; font-size: 15px; color: #51617A; }
+
+  .band.showcase .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .band.showcase h2, .band.showcase p.sub { text-align: left; margin-left: 0; }
+  .stack { position: relative; height: 560px; }
+  .stack .phone { position: absolute; width: 230px; }
+  .stack .s1 { left: 6%; top: 60px; transform: perspective(1400px) rotateX(38deg) rotateZ(-24deg); }
+  .stack .s2 { left: 30%; top: 20px; transform: perspective(1400px) rotateX(38deg) rotateZ(-24deg); z-index: 1; }
+
+  /* ---------- download + fan ---------- */
+  .download { text-align: center; padding: 96px 0 40px; }
+  .download h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; }
+  .download p { color: var(--muted); margin: 12px auto 28px; max-width: 46ch; }
+  .btn { display: inline-block; background: var(--blue); color: #fff; text-decoration: none; font-weight: 600; padding: 14px 26px; border-radius: 12px; }
+  .btn:hover { background: #1D4ED8; }
+  .fan { display: flex; justify-content: center; align-items: flex-end; margin: 64px auto 0; padding-bottom: 96px; }
+  .fan .phone { width: 210px; margin: 0 -26px; }
+  .fan .f1 { transform: scale(.82) translateY(40px); }
+  .fan .f2 { transform: scale(.91) translateY(18px); z-index: 1; }
+  .fan .f3 { z-index: 2; }
+  .fan .f4 { transform: scale(.91) translateY(18px); z-index: 1; }
+  .fan .f5 { transform: scale(.82) translateY(40px); }
+
+  /* ---------- footer ---------- */
+  footer { background: linear-gradient(90deg, var(--deep), var(--navy) 55%, var(--blue)); color: #DCE6FF; padding: 36px 0; font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  footer a { color: #fff; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 860px) {
+    .hero { padding: 40px 0 120px; }
+    .hero .wrap, .feature .wrap, .band.showcase .wrap { grid-template-columns: 1fr; }
+    .brand { margin-bottom: 32px; }
+    .hero-phones { height: 440px; max-width: 420px; width: 100%; margin: 0 auto; }
+    .hero-phones .phone, .stack .phone { width: 190px; }
+    .feature { padding: 64px 0; }
+    .feature.flip .copy { order: 0; }
+    .feature .stage .phone { width: 210px; }
+    .feature.right .copy { text-align: left; justify-self: start; }
+    .feature.right .copy p { margin-left: 0; }
+    .feature.right .copy ul { justify-items: start; }
+    .feature.right .copy li { flex-direction: row; }
+    .band { padding: 110px 0; }
+    .promises { grid-template-columns: 1fr; max-width: 320px; margin-left: auto; margin-right: auto; }
+    .stack { height: 440px; max-width: 420px; width: 100%; margin: 0 auto; }
+    .fan .phone { width: 150px; margin: 0 -40px; }
+    .fan .f1, .fan .f5 { display: none; }
+  }
+  @media (max-width: 420px) {
+    .hero-phones .phone, .stack .phone { width: 160px; }
+    .fan .phone { width: 130px; margin: 0 -34px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hero h1 .ink path { animation: none; stroke-dashoffset: 0; }
+    .play { transition: none; }
+  }
 </style>
 </head>
 <body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="brand"><img src="img/icon.png" alt="" width="40" height="40">Penmark</div>
+      <h1>Every PDF job, right from your <span class="ink">phone.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 40 4, 70 18, 104 9 S 168 4, 196 12"/></svg></span></h1>
+      <p class="lede">Read, sign, scan and edit PDFs in seconds. No printer, no scanner, no account. Your files never leave your phone.</p>
+      <a class="play" href="https://play.google.com/store/apps/details?id=com.ebundala.penmark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 2.2 13.5 12l-9.9 9.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1Z"/><path fill="#FBBC04" d="m16.8 8.7 3.4 2c.8.5.8 1.6 0 2.1l-3.4 2L13.5 12l3.3-3.3Z"/><path fill="#EA4335" d="M13.5 12 3.6 21.8c.3.2.8.2 1.2 0l12-6.9L13.5 12Z"/><path fill="#4285F4" d="M4.8 2.1c-.4-.2-.9-.2-1.2.1L13.5 12l3.3-3.3-12-6.6Z"/></svg>
+        <span><small>Get it on</small><b>Google Play</b></span>
+      </a>
+      <p class="hero-note">Free to use. Pro unlocks unlimited tools and removes ads.</p>
+    </div>
+    <div class="hero-phones" aria-hidden="true">
+      <div class="phone p1"><img src="img/home.webp" alt="" width="540" height="1168"></div>
+      <div class="phone p2"><img src="img/tools.webp" alt="" width="540" height="1168"></div>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="rgba(255,255,255,.18)" d="M0 70 C 240 20 420 120 720 80 S 1200 10 1440 60 V140 H0Z"/>
+    <path fill="rgba(255,255,255,.28)" d="M0 100 C 300 50 520 140 860 100 S 1260 50 1440 90 V140 H0Z"/>
+    <path class="fill" d="M0 120 C 360 80 640 150 980 115 S 1320 90 1440 110 V140 H0Z"/>
+  </svg>
+</header>
+
 <main>
-  <h1>Penmark</h1>
-  <p class="muted">Read, sign, scan and edit PDFs on your phone. Your files never leave your device.</p>
-  <ul>
-    <li><a href="privacy.html">Privacy Policy</a></li>
-    <li><a href="eula.html">Terms of Use (EULA)</a></li>
-    <li><a href="delete-data.html">Delete your data</a></li>
-    <li><a href="https://github.com/ebundala/penmark/issues">Support and questions</a></li>
-  </ul>
+  <section class="feature right">
+    <div class="wrap">
+      <div class="stage"><div class="phone tilt-l"><img src="img/editor.webp" alt="Penmark editor with a drawn signature placed on a lease agreement" width="540" height="1168"></div></div>
+      <div class="copy">
+        <h2>Sign in seconds</h2>
+        <p>Drag your signature onto the page, then resize and rotate it right where it belongs. Draw it, type it, or snap a photo of it on paper.</p>
+        <ul>
+          <li>Reusable saved signatures</li>
+          <li>Today’s date, initials and short text</li>
+          <li>Copy to every page in one tap</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <svg class="wave-top" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1440 V40 C 1180 90 940 20 700 55 S 240 100 0 50Z"/></svg>
+    <div class="wrap">
+      <h2>Private by design</h2>
+      <p class="sub">Penmark works on the file, on your phone, and nowhere else. There’s no server to upload to.</p>
+      <div class="promises">
+        <div class="promise">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="4" width="24" height="40" rx="5" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="2.5"/><path d="M18 30c3-6 6 2 9-3s3 4 5 1" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <h3>On your device</h3><p>Documents are processed on the phone and never uploaded.</p>
+        </div>
+        <div class="promise">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="18" r="8" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="2.5"/><path d="M10 40c2-8 8-11 14-11s12 3 14 11" fill="none" stroke="#1E3A8A" stroke-width="2.5" stroke-linecap="round"/><path d="M8 8 40 40" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg>
+          <h3>No account</h3><p>Open the app and start. No sign-up, no email, no cloud.</p>
+        </div>
+        <div class="promise">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20a24 24 0 0 1 32 0M14 27a15 15 0 0 1 20 0" fill="none" stroke="#1E3A8A" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="35" r="3.5" fill="#1E3A8A"/><path d="M8 8 40 40" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg>
+          <h3>Works offline</h3><p>Sign on a plane or in a basement. Every tool runs without internet.</p>
+        </div>
+      </div>
+    </div>
+    <svg class="wave-bot" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 C 260 10 520 90 800 50 S 1260 20 1440 70 V110 H0Z"/></svg>
+  </section>
+
+  <section class="feature flip">
+    <div class="wrap">
+      <div class="copy">
+        <h2>Scan, merge, compress</h2>
+        <p>Turn paper into clean PDFs with edge detection, or make one from your photos. Then put files together, shrink them for email, or drop blank pages.</p>
+        <ul>
+          <li>Multi-page scans with automatic cropping</li>
+          <li>Merge in the order you choose</li>
+          <li>Blank pages found for you</li>
+        </ul>
+      </div>
+      <div class="stage"><div class="phone tilt-r"><img src="img/done.webp" alt="Penmark after saving: Signed PDF ready, with Share, Save to device, Compress and Merge" width="540" height="1168"></div></div>
+    </div>
+  </section>
+
+  <section class="band showcase">
+    <svg class="wave-top" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1440 V60 C 1200 20 980 90 720 50 S 220 30 0 70Z"/></svg>
+    <div class="wrap">
+      <div>
+        <h2>Fix a line. Hide what’s private.</h2>
+        <p class="sub">Tap a line in a digital PDF to correct a date, name or amount. Black out account numbers with Secure mask: what’s under the mask is removed from the saved copy, not just covered.</p>
+      </div>
+      <div class="stack" aria-hidden="true">
+        <div class="phone s1"><img src="img/edit.webp" alt="" width="540" height="1168"></div>
+        <div class="phone s2"><img src="img/mask.webp" alt="" width="540" height="1168"></div>
+      </div>
+    </div>
+    <svg class="wave-bot" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C 300 100 600 20 900 60 S 1300 90 1440 40 V110 H0Z"/></svg>
+  </section>
+
+  <section class="download">
+    <div class="wrap">
+      <h2>Get Penmark</h2>
+      <p>Free on Android. Every Pro tool can be tried once before you decide.</p>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.ebundala.penmark">Download on Google Play</a>
+      <div class="fan" aria-hidden="true">
+        <div class="phone f1"><img src="img/edit.webp" alt="" width="540" height="1168"></div>
+        <div class="phone f2"><img src="img/editor.webp" alt="" width="540" height="1168"></div>
+        <div class="phone f3"><img src="img/home.webp" alt="" width="540" height="1168"></div>
+        <div class="phone f4"><img src="img/tools.webp" alt="" width="540" height="1168"></div>
+        <div class="phone f5"><img src="img/mask.webp" alt="" width="540" height="1168"></div>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Penmark</span>
+    <nav aria-label="Legal and support">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="eula.html">Terms of Use</a>
+      <a href="delete-data.html">Delete your data</a>
+      <a href="https://github.com/ebundala/penmark/issues">Support</a>
+    </nav>
+  </div>
+</footer>
+
 </body>
 </html>
